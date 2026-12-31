@@ -38,7 +38,7 @@ export function Dialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs"
       onClick={onClose}
       role="presentation"
     >
@@ -48,24 +48,29 @@ export function Dialog({
         aria-labelledby="dialog-title"
         onClick={(e) => e.stopPropagation()}
         className={cn(
-          "w-full max-w-lg rounded-[12px] border border-border bg-card p-6 shadow-xl max-h-[90vh] overflow-y-auto",
+          "w-full max-w-lg rounded-[12px] border border-border/80 bg-card p-6 shadow-2xl max-h-[90vh] overflow-y-auto animate-[fade-in_150ms_ease-out]",
           className
         )}
       >
         <div className="flex items-start justify-between gap-4 mb-4">
           <div>
-            <h2 id="dialog-title" className="text-lg font-semibold text-foreground">
+            <h2
+              id="dialog-title"
+              className="text-lg font-semibold tracking-tight text-foreground"
+            >
               {title}
             </h2>
             {description && (
-              <p className="text-sm text-muted-foreground mt-1">{description}</p>
+              <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
+                {description}
+              </p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="rounded-[8px] p-1.5 text-muted-foreground hover:bg-background hover:text-foreground"
+            className="rounded-[8px] p-1.5 text-muted-foreground transition-colors hover:bg-background hover:text-foreground cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>

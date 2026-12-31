@@ -117,16 +117,20 @@ export function LoginForm({ portal }: { portal: UserRole }) {
   };
 
   return (
-    <Card className="w-full max-w-md shadow-md">
-      <CardHeader className="space-y-2 text-center">
-        <div className="mx-auto h-11 w-11 rounded-[10px] bg-primary/10 text-primary flex items-center justify-center">
+    <Card className="w-full max-w-md border-border/90 shadow-lg overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="h-1 w-full bg-gradient-to-r from-primary via-primary/80 to-ai-accent/70"
+      />
+      <CardHeader className="space-y-2.5 text-center pt-6 pb-4">
+        <div className="mx-auto h-12 w-12 rounded-[10px] border border-primary/20 bg-primary/10 text-primary flex items-center justify-center shadow-2xs">
           {isAdmin ? (
             <ShieldCheck className="h-6 w-6" />
           ) : (
             <UserCheck className="h-6 w-6" />
           )}
         </div>
-        <CardTitle className="text-xl">
+        <CardTitle className="text-xl font-bold tracking-tight">
           {isAdmin ? t("adminLoginTitle") : t("customerLoginTitle")}
         </CardTitle>
         <CardDescription>
@@ -143,7 +147,7 @@ export function LoginForm({ portal }: { portal: UserRole }) {
           {serverError && (
             <div
               role="alert"
-              className="rounded-[8px] border border-error/40 bg-error/10 px-3 py-2.5 text-xs text-error"
+              className="rounded-[8px] border border-error/40 bg-error/10 px-3.5 py-2.5 text-xs font-medium text-error"
             >
               {serverError}
             </div>
@@ -184,7 +188,7 @@ export function LoginForm({ portal }: { portal: UserRole }) {
                 href={
                   isAdmin ? "/admin/forgot-password" : "/customer/forgot-password"
                 }
-                className="text-xs text-primary hover:underline"
+                className="text-xs font-medium text-primary hover:underline"
               >
                 {t("forgotPassword")}
               </Link>
@@ -203,7 +207,7 @@ export function LoginForm({ portal }: { portal: UserRole }) {
                 aria-pressed={showPassword}
                 aria-label={showPassword ? "Hide password" : "Show password"}
                 onClick={() => setShowPassword((p) => !p)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-[6px] text-muted-foreground hover:text-foreground hover:bg-background p-1.5 transition-colors cursor-pointer"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" />
@@ -224,10 +228,16 @@ export function LoginForm({ portal }: { portal: UserRole }) {
         </form>
 
         {APP_CONFIG.isDemoMode && (
-          <div className="mt-5 pt-4 border-t border-border space-y-2.5">
+          <div className="mt-5 rounded-[8px] border border-border/80 bg-background/70 p-3.5 space-y-2.5">
             <p className="text-xs font-medium text-muted-foreground text-center">
-              {t("demoCredentialsLabel")}: {demoAccount.email} /{" "}
-              {demoAccount.password}
+              {t("demoCredentialsLabel")}:{" "}
+              <span className="text-foreground font-mono">
+                {demoAccount.email}
+              </span>{" "}
+              /{" "}
+              <span className="text-foreground font-mono">
+                {demoAccount.password}
+              </span>
             </p>
             <Button
               type="button"
@@ -242,7 +252,7 @@ export function LoginForm({ portal }: { portal: UserRole }) {
         )}
       </CardContent>
 
-      <CardFooter className="flex flex-col gap-2 text-center text-xs text-muted-foreground">
+      <CardFooter className="flex flex-col gap-2 border-t border-border/60 bg-background/40 py-4 text-center text-xs text-muted-foreground">
         {isAdmin ? (
           <p>{t("adminSecurityNote")}</p>
         ) : (

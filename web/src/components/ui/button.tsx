@@ -3,18 +3,21 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[8px] text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[8px] text-sm font-medium transition-all duration-150 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50 disabled:active:scale-100 cursor-pointer",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:opacity-90",
-        destructive: "bg-error text-white hover:opacity-90",
+        default:
+          "bg-primary text-primary-foreground shadow-xs hover:opacity-92 hover:shadow-sm",
+        destructive:
+          "bg-error text-white shadow-xs hover:opacity-92 hover:shadow-sm",
         outline:
-          "border border-border bg-card text-foreground hover:bg-background",
+          "border border-border bg-card text-foreground shadow-2xs hover:bg-foreground/[0.03] dark:hover:bg-foreground/[0.05] hover:border-muted-foreground/40",
         secondary:
-          "bg-background text-foreground border border-border hover:bg-border/40",
-        ghost: "text-foreground hover:bg-border/40",
-        ai: "bg-ai-accent text-white dark:text-slate-950 hover:opacity-90",
+          "bg-background text-foreground border border-border shadow-2xs hover:bg-border/40",
+        ghost:
+          "text-foreground hover:bg-foreground/[0.05] dark:hover:bg-foreground/[0.08]",
+        ai: "bg-ai-accent text-white dark:text-slate-950 shadow-xs hover:opacity-92 hover:shadow-sm",
       },
       size: {
         default: "h-10 px-4 py-2",
