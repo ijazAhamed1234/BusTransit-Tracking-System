@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light dark;
+  --background: #F8FAFC;
+  --card: #FFFFFF;
+  --navigation: #0F172A;
+  --primary: #2563EB;
+  --primary-foreground: #FFFFFF;
+  --foreground: #0F172A;
+  --muted-foreground: #64748B;
+  --border: #E2E8F0;
+  --success: #15803D;
+  --warning: #B45309;
+  --error: #DC2626;
+  --ai-accent: #7C3AED;
+  --ai-background: #F5F3FF;
+  --radius-card: 12px;
+  --radius-button: 8px;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #020617;
+  --card: #0F172A;
+  --navigation: #0F172A;
+  --primary: #60A5FA;
+  --primary-foreground: #020617;
+  --foreground: #F1F5F9;
+  --muted-foreground: #94A3B8;
+  --border: #334155;
+  --success: #4ADE80;
+  --warning: #FBBF24;
+  --error: #F87171;
+  --ai-accent: #C4B5FD;
+  --ai-background: #2E1065;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-navigation: var(--navigation);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-ai-accent: var(--ai-accent);
+  --color-ai-background: var(--ai-background);
+  --font-sans: var(--font-inter), var(--font-noto-tamil), system-ui, sans-serif;
+  --radius-card: var(--radius-card);
+  --radius-button: var(--radius-button);
+}
+
+html,
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-inter), var(--font-noto-tamil), system-ui, -apple-system, sans-serif;
+}
+
+/* Leaflet container z-index & dark mode tile support */
+.leaflet-container {
+  font-family: inherit;
+  z-index: 1;
+}
+
+.dark .leaflet-tile-pane {
+  filter: brightness(0.75) invert(1) contrast(1.1) hue-rotate(200deg) saturate(0.4);
+}

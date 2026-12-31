@@ -1,0 +1,59 @@
+{
+  "stops": {
+    "STOP001": {
+      "stopId": "STOP001",
+      "name": { "en": "Gandhipuram Central", "ta": "காந்திபுரம் மத்திய பேருந்து நிலையம்" },
+      "latitude": 11.0168,
+      "longitude": 76.9674
+    },
+    "STOP004": {
+      "stopId": "STOP004",
+      "name": { "en": "Ukkadam Bus Stand", "ta": "உக்கடம் பேருந்து நிலையம்" },
+      "latitude": 10.9901,
+      "longitude": 76.9618
+    }
+  },
+  "routes": {
+    "R001": {
+      "routeId": "R001",
+      "routeNumber": "101",
+      "name": { "en": "Gandhipuram to Ukkadam", "ta": "காந்திபுரம் - உக்கடம்" },
+      "origin": { "en": "Gandhipuram Central", "ta": "காந்திபுரம்" },
+      "destination": { "en": "Ukkadam Bus Stand", "ta": "உக்கடம்" },
+      "stopIds": ["STOP001", "STOP004"],
+      "distanceKm": 5.4,
+      "estimatedDurationMin": 22,
+      "color": "#2563EB",
+      "active": true
+    }
+  },
+  "buses": {
+    "BUS001": {
+      "busId": "BUS001",
+      "busNumber": "SB-101A",
+      "registrationNumber": "TN-38-N-4101",
+      "routeId": "R001",
+      "deviceId": "DEV001",
+      "capacity": 52,
+      "driverName": "M. Karthikeyan",
+      "active": true
+    }
+  },
+  "live_locations": {
+    "BUS001": {
+      "busId": "BUS001",
+      "latitude": 11.0168,
+      "longitude": 76.9674,
+      "speed": 35,
+      "routeId": "R001",
+      "timestamp": 1798696980000
+    }
+  },
+  "settings": {
+    "appName": "SmartBus",
+    "gpsIntervalSeconds": 5,
+    "offlineThresholdSeconds": 30,
+    "demoModeEnabled": false,
+    "maintenanceMode": false
+  }
+}

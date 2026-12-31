@@ -1,0 +1,153 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import {
+  Home,
+  MapPin,
+  Route,
+  MapPinned,
+  Star,
+  Sparkles,
+  Bell,
+  User,
+  LogOut,
+} from "lucide-react";
+import { BrandLogo } from "@/components/common/brand-logo";
+import { ThemeSwitcher } from "@/components/common/theme-switcher";
+import { LanguageSwitcher } from "@/components/common/language-switcher";
+import { DemoBanner } from "@/components/common/demo-banner";
+import { useFleet } from "@/context/fleet-context";
+import { cn } from "@/lib/utils";
+import type { ServerSession } from "@/lib/auth/session";
+
+export function CustomerShell({
+  session,
+  children,
+}: {
+  session: ServerSession;
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const t = useTranslations("nav");
+  const { notifications } = useFleet();
+  const unreadCount = notifications.filter((n) => !n.read).length;
+
+  const navItems = [
+    { href: "/customer/dashboard", label: t("home"), icon: Home },
+    { href: "/customer/tracking", label: t("liveTracking"), icon: MapPin },
+    { href: "/customer/routes", label: t("routes"), icon: Route },
+    { href: "/customer/stops", label: t("stops"), icon: MapPinned },
+    { href: "/customer/favorites", label: t("favorites"), icon: Star },
+    { href: "/customer/ai-assistant", label: t("aiAssistant"), icon: Sparkles },
+    {
+      href: "/customer/notifications",
+      label: t("notifications"),
+      icon: Bell,
+      badge: unreadCount,
+    },
+    { href: "/customer/profile", label: t("profile"), icon: User },
+  ];
+
+  const handleLogout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/customer/login");
+    router.refresh();
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-background pb-16 md:pb-0">
+      <DemoBanner />
+
+      {/* Top Navigation */}
+      <header className="sticky top-0 z-30 border-b border-border bg-navigation text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <BrandLogo href="/customer/dashboard" inverted />
+
+          <nav
+            aria-label="Customer Navigation"
+            className="hidden lg:flex items-center gap-1"
+          >
+            {navItems.map(({ href, label, icon: Icon, badge }) => {
+              const active = pathname === href;
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  className={cn(
+                    "relative inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1.5 text-xs font-medium transition-colors",
+                    active
+                      ? "bg-primary text-primary-foreground"
+                      : "text-slate-300 hover:bg-white/10 hover:text-white"
+                  )}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{label}</span>
+                  {badge ? (
+                    <span className="ml-0.5 rounded-full bg-error px-1.5 py-0.2 text-[10px] font-bold text-white">
+                      {badge}
+                    </span>
+                  ) : null}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <LanguageSwitcher />
+            <ThemeSwitcher compact />
+            <span className="hidden sm:inline text-xs text-slate-300 truncate max-w-[120px]">
+              {session.displayName}
+            </span>
+            <button
+              type="button"
+              onClick={handleLogout}
+              title={t("logout")}
+              aria-label={t("logout")}
+              className="inline-flex items-center gap-1.5 rounded-[8px] border border-slate-700 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/10 cursor-pointer"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span className="hidden xl:inline">{t("logout")}</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+        {children}
+      </main>
+
+      {/* Mobile Bottom Navigation */}
+      <nav
+        aria-label="Mobile Navigation"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-border bg-card/95 backdrop-blur-md grid grid-cols-5 h-16"
+      >
+        {[
+          navItems[0],
+          navItems[1],
+          navItems[2],
+          navItems[5],
+          navItems[7],
+        ].map(({ href, label, icon: Icon }) => {
+          const active = pathname === href;
+          return (
+            <Link
+              key={href}
+              href={href}
+              className={cn(
+                "flex flex-col items-center justify-center gap-1 text-[10px] font-medium",
+                active ? "text-primary" : "text-muted-foreground"
+              )}
+            >
+              <Icon className="h-4 w-4" />
+              <span className="truncate max-w-[64px]">{label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}

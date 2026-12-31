@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Next.js
+web/.next/
+web/out/
+web/build/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*serviceAccount*.json
+*firebase-adminsdk*.json
+
+# Testing & Coverage
+coverage/
+.pytest_cache/
+playwright-report/
+test-results/
+
+# Logs & OS
+npm-debug.log*
+yarn-debug.log*
+.DS_Store
+Thumbs.db
+*.log
+
+# IDE
+.vscode/
+.idea/
