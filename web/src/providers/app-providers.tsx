@@ -3,6 +3,7 @@
 import React from "react";
 import { ThemeProvider } from "./theme-provider";
 import { ToastProvider } from "@/context/toast-context";
+import { AuthProvider } from "@/context/auth-context";
 import { FleetProvider } from "@/context/fleet-context";
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
@@ -14,7 +15,9 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       disableTransitionOnChange
     >
       <ToastProvider>
-        <FleetProvider>{children}</FleetProvider>
+        <AuthProvider>
+          <FleetProvider>{children}</FleetProvider>
+        </AuthProvider>
       </ToastProvider>
     </ThemeProvider>
   );

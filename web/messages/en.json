@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "SmartBus",
+    "appName": "BusTransit",
     "demoMode": "Demo Mode",
     "demoBanner": "Development Demo Mode Active — Simulated Coimbatore routes, GPS telemetry & conventional ETA estimates",
     "loading": "Loading...",
@@ -84,7 +84,7 @@
     "portalsTitle": "Dedicated Access Portals",
     "customerPortalDesc": "Search routes, view live moving buses, discover nearby stops, save favorites, and chat with the transit assistant.",
     "adminPortalDesc": "Monitor fleet health, manage buses, routes, stops, and GPS hardware devices, inspect location history, and review AI analytics.",
-    "footerText": "SmartBus IoT & AI Transit Platform. Demonstration data shown for Coimbatore routes.",
+    "footerText": "BusTransit IoT & AI Transit Platform. Demonstration data shown for Coimbatore routes.",
     "demoNotice": "Running in Development Demo Mode (no physical hardware or Firebase credentials required)."
   },
   "auth": {
@@ -139,7 +139,7 @@
     "eta": "Est. Arrival",
     "demoDataBadge": "Simulated Demo Data",
     "askAiPlaceholder": "Ask about bus arrivals, routes, or stops in English or Tamil...",
-    "aiGreeting": "Hello! I'm the SmartBus Transit Assistant (Demo). Ask me about live bus arrivals, routes in Coimbatore, or delays.",
+    "aiGreeting": "Hello! I'm the BusTransit Assistant (Demo). Ask me about live bus arrivals, routes in Coimbatore, or delays.",
     "send": "Send",
     "suggestedQuestions": "Suggested Questions",
     "fitRoute": "Fit Route",

@@ -7,10 +7,18 @@ import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, UserPlus } from "lucide-react";
-import { createUserWithEmailAndPassword, sendEmailVerification, updateProfile } from "firebase/auth";
+import {
+  createUserWithEmailAndPassword,
+  sendEmailVerification,
+  updateProfile,
+} from "firebase/auth";
+import { ref, serverTimestamp, set } from "firebase/database";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { APP_CONFIG } from "@/lib/constants";
-import { getFirebaseClientAuth } from "@/lib/firebase/client";
+import {
+  getFirebaseClientAuth,
+  getFirebaseClientDatabase,
+} from "@/lib/firebase/client";
 import { registerSchema } from "@/lib/validation/schemas";
 import { useToast } from "@/context/toast-context";
 import { Button } from "@/components/ui/button";
@@ -26,6 +34,27 @@ import {
 import type { z } from "zod";
 
 type RegisterValues = z.infer<typeof registerSchema>;
+
+function getFirebaseErrorMessage(err: unknown): string {
+  const code =
+    typeof err === "object" && err !== null && "code" in err
+      ? String((err as { code: string }).code)
+      : "";
+  switch (code) {
+    case "auth/email-already-in-use":
+      return "An account with this email already exists.";
+    case "auth/weak-password":
+      return "Password is too weak. Please use at least 6 characters.";
+    case "auth/invalid-email":
+      return "Please enter a valid email address.";
+    case "auth/operation-not-allowed":
+      return "Email/Password sign-up is not enabled in Firebase Authentication.";
+    default:
+      return err instanceof Error
+        ? err.message
+        : "Unable to create account. Please try again.";
+  }
+}
 
 export default function CustomerRegisterPage() {
   const t = useTranslations("auth");
@@ -64,20 +93,67 @@ export default function CustomerRegisterPage() {
 
       const auth = getFirebaseClientAuth();
       if (!auth) {
-        setServerError("Firebase is not configured.");
+        setServerError("Firebase Authentication is not configured.");
         return;
       }
+
+      const cleanName = values.displayName.trim();
+      const cleanEmail = values.email.trim().toLowerCase();
+
       const cred = await createUserWithEmailAndPassword(
         auth,
-        values.email,
+        cleanEmail,
         values.password
       );
-      await updateProfile(cred.user, { displayName: values.displayName });
-      await sendEmailVerification(cred.user);
-      toast({ type: "info", title: t("verifyEmailNotice") });
-      router.push("/customer/login");
-    } catch {
-      setServerError("Unable to create account. Please try again.");
+
+      await updateProfile(cred.user, { displayName: cleanName });
+
+      // Send email verification (non-blocking if SMTP/rate-limited)
+      await sendEmailVerification(cred.user).catch(() => {});
+
+      // Create customer profile in Realtime Database using Firebase UID
+      const db = getFirebaseClientDatabase();
+      if (db) {
+        await set(ref(db, `users/${cred.user.uid}`), {
+          uid: cred.user.uid,
+          email: cleanEmail,
+          displayName: cleanName,
+          phone: values.phone?.trim() || "",
+          role: "customer",
+          emailVerified: cred.user.emailVerified,
+          preferences: {
+            language: "en",
+            theme: "system",
+          },
+          createdAt: serverTimestamp(),
+          lastLoginAt: serverTimestamp(),
+        }).catch((dbErr) => {
+          console.warn("RTDB profile write skipped:", dbErr);
+        });
+      }
+
+      // Force token refresh so displayName is included in the ID token
+      const idToken = await cred.user.getIdToken(true);
+      const sessionRes = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          portal: "customer",
+          idToken,
+        }),
+      });
+
+      if (!sessionRes.ok) {
+        const errData = await sessionRes.json().catch(() => ({}));
+        setServerError(errData.error || "Failed to establish user session.");
+        return;
+      }
+
+      toast({ type: "success", title: t("registerTitle") });
+      router.push("/customer/dashboard");
+      router.refresh();
+    } catch (err) {
+      setServerError(getFirebaseErrorMessage(err));
     }
   };
 

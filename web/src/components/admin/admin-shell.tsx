@@ -22,10 +22,14 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
 } from "lucide-react";
+import { signOut } from "firebase/auth";
+import { APP_CONFIG } from "@/lib/constants";
+import { getFirebaseClientAuth } from "@/lib/firebase/client";
 import { BrandLogo } from "@/components/common/brand-logo";
 import { ThemeSwitcher } from "@/components/common/theme-switcher";
 import { LanguageSwitcher } from "@/components/common/language-switcher";
 import { DemoBanner } from "@/components/common/demo-banner";
+import { useAuth } from "@/context/auth-context";
 import { cn } from "@/lib/utils";
 import type { ServerSession } from "@/lib/auth/session";
 
@@ -39,6 +43,9 @@ export function AdminShell({
   const pathname = usePathname();
   const router = useRouter();
   const t = useTranslations("nav");
+  const { firebaseUser, profile } = useAuth();
+  const displayName =
+    profile?.displayName || firebaseUser?.displayName || session.displayName;
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -57,6 +64,10 @@ export function AdminShell({
   ];
 
   const handleLogout = async () => {
+    if (!APP_CONFIG.isDemoMode) {
+      const auth = getFirebaseClientAuth();
+      if (auth) await signOut(auth).catch(() => {});
+    }
     await fetch("/api/auth/logout", { method: "POST" });
     router.push("/admin/login");
     router.refresh();
@@ -199,7 +210,7 @@ export function AdminShell({
               <LanguageSwitcher />
               <ThemeSwitcher compact />
               <span className="hidden md:inline text-xs text-muted-foreground">
-                {session.displayName}
+                {displayName}
               </span>
             </div>
           </header>

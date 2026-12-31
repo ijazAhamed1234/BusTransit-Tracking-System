@@ -6,11 +6,47 @@
       "latitude": 11.0168,
       "longitude": 76.9674
     },
+    "STOP002": {
+      "stopId": "STOP002",
+      "name": { "en": "100 Feet Road", "ta": "100 அடி சாலை" },
+      "latitude": 11.0135,
+      "longitude": 76.9612
+    },
+    "STOP003": {
+      "stopId": "STOP003",
+      "name": { "en": "Town Hall", "ta": "டவுன் ஹால்" },
+      "latitude": 10.9925,
+      "longitude": 76.9614
+    },
     "STOP004": {
       "stopId": "STOP004",
       "name": { "en": "Ukkadam Bus Stand", "ta": "உக்கடம் பேருந்து நிலையம்" },
       "latitude": 10.9901,
       "longitude": 76.9618
+    },
+    "STOP005": {
+      "stopId": "STOP005",
+      "name": { "en": "Lakshmi Mills", "ta": "லட்சுமி மில்ஸ்" },
+      "latitude": 11.0102,
+      "longitude": 76.9815
+    },
+    "STOP006": {
+      "stopId": "STOP006",
+      "name": { "en": "Peelamedu", "ta": "பீளமேடு" },
+      "latitude": 11.0226,
+      "longitude": 77.0028
+    },
+    "STOP007": {
+      "stopId": "STOP007",
+      "name": { "en": "Singanallur Bus Stand", "ta": "சிங்காநல்லூர் பேருந்து நிலையம்" },
+      "latitude": 11.0005,
+      "longitude": 77.0289
+    },
+    "STOP008": {
+      "stopId": "STOP008",
+      "name": { "en": "RS Puram", "ta": "ஆர்.எஸ். புரம்" },
+      "latitude": 11.0089,
+      "longitude": 76.9502
     }
   },
   "routes": {
@@ -20,10 +56,50 @@
       "name": { "en": "Gandhipuram to Ukkadam", "ta": "காந்திபுரம் - உக்கடம்" },
       "origin": { "en": "Gandhipuram Central", "ta": "காந்திபுரம்" },
       "destination": { "en": "Ukkadam Bus Stand", "ta": "உக்கடம்" },
-      "stopIds": ["STOP001", "STOP004"],
+      "stopIds": ["STOP001", "STOP002", "STOP003", "STOP004"],
+      "polyline": [[11.0168, 76.9674], [11.0135, 76.9612], [10.9925, 76.9614], [10.9901, 76.9618]],
       "distanceKm": 5.4,
       "estimatedDurationMin": 22,
       "color": "#2563EB",
+      "active": true
+    },
+    "R002": {
+      "routeId": "R002",
+      "routeNumber": "204",
+      "name": { "en": "Gandhipuram to Singanallur", "ta": "காந்திபுரம் - சிங்காநல்லூர்" },
+      "origin": { "en": "Gandhipuram Central", "ta": "காந்திபுரம்" },
+      "destination": { "en": "Singanallur Bus Stand", "ta": "சிங்காநல்லூர்" },
+      "stopIds": ["STOP001", "STOP005", "STOP006", "STOP007"],
+      "polyline": [[11.0168, 76.9674], [11.0102, 76.9815], [11.0226, 77.0028], [11.0005, 77.0289]],
+      "distanceKm": 8.6,
+      "estimatedDurationMin": 30,
+      "color": "#7C3AED",
+      "active": true
+    },
+    "R003": {
+      "routeId": "R003",
+      "routeNumber": "305",
+      "name": { "en": "Ukkadam to Town Hall", "ta": "உக்கடம் - டவுன் ஹால்" },
+      "origin": { "en": "Ukkadam Bus Stand", "ta": "உக்கடம்" },
+      "destination": { "en": "Town Hall", "ta": "டவுன் ஹால்" },
+      "stopIds": ["STOP004", "STOP003"],
+      "polyline": [[10.9901, 76.9618], [10.9925, 76.9614]],
+      "distanceKm": 3.8,
+      "estimatedDurationMin": 16,
+      "color": "#15803D",
+      "active": true
+    },
+    "R004": {
+      "routeId": "R004",
+      "routeNumber": "408",
+      "name": { "en": "Gandhipuram to RS Puram", "ta": "காந்திபுரம் - ஆர்.எஸ். புரம்" },
+      "origin": { "en": "Gandhipuram Central", "ta": "காந்திபுரம்" },
+      "destination": { "en": "RS Puram", "ta": "ஆர்.எஸ். புரம்" },
+      "stopIds": ["STOP001", "STOP002", "STOP008"],
+      "polyline": [[11.0168, 76.9674], [11.0135, 76.9612], [11.0089, 76.9502]],
+      "distanceKm": 4.5,
+      "estimatedDurationMin": 18,
+      "color": "#B45309",
       "active": true
     }
   },
@@ -37,20 +113,94 @@
       "capacity": 52,
       "driverName": "M. Karthikeyan",
       "active": true
+    },
+    "BUS002": {
+      "busId": "BUS002",
+      "busNumber": "SB-204B",
+      "registrationNumber": "TN-38-N-4204",
+      "routeId": "R002",
+      "deviceId": "DEV002",
+      "capacity": 56,
+      "driverName": "S. Murugan",
+      "active": true
+    }
+  },
+  "devices": {
+    "DEV001": {
+      "deviceId": "DEV001",
+      "serialNumber": "ESP32-GPS-9001",
+      "busId": "BUS001",
+      "firmwareVersion": "v1.4.2",
+      "signalStrength": 92,
+      "batteryLevel": 88,
+      "lastHeartbeat": 1798696980000,
+      "status": "connected"
+    },
+    "DEV002": {
+      "deviceId": "DEV002",
+      "serialNumber": "ESP32-GPS-9002",
+      "busId": "BUS002",
+      "firmwareVersion": "v1.4.2",
+      "signalStrength": 86,
+      "batteryLevel": 94,
+      "lastHeartbeat": 1798696980000,
+      "status": "connected"
     }
   },
   "live_locations": {
     "BUS001": {
       "busId": "BUS001",
-      "latitude": 11.0168,
-      "longitude": 76.9674,
-      "speed": 35,
+      "latitude": 11.0135,
+      "longitude": 76.9612,
+      "speed": 34,
       "routeId": "R001",
+      "timestamp": 1798696980000
+    },
+    "BUS002": {
+      "busId": "BUS002",
+      "latitude": 11.0165,
+      "longitude": 76.9935,
+      "speed": 38,
+      "routeId": "R002",
       "timestamp": 1798696980000
     }
   },
+  "eta_predictions": {
+    "BUS001": {
+      "busId": "BUS001",
+      "routeId": "R001",
+      "stopId": "STOP004",
+      "etaMinutes": 6,
+      "confidence": 0.78,
+      "source": "conventional_demo",
+      "updatedAt": 1798696980000
+    }
+  },
+  "delay_predictions": {
+    "BUS001": {
+      "busId": "BUS001",
+      "routeId": "R001",
+      "delayMinutes": 0,
+      "riskLevel": "low",
+      "reason": { "en": "Normal traffic flow", "ta": "சாதாரண போக்குவரத்து" },
+      "source": "conventional_demo",
+      "updatedAt": 1798696980000
+    }
+  },
+  "alerts": {
+    "ALT001": {
+      "alertId": "ALT001",
+      "severity": "info",
+      "busId": "BUS001",
+      "deviceId": "DEV001",
+      "title": { "en": "Seed Demonstration Data", "ta": "மாதிரித் தரவு" },
+      "description": { "en": "Initial Coimbatore demonstration dataset.", "ta": "கோயம்புத்தூர் மாதிரித் தரவு." },
+      "resolved": false,
+      "createdAt": 1798696980000
+    }
+  },
   "settings": {
-    "appName": "SmartBus",
+    "appName": "BusTransit",
     "gpsIntervalSeconds": 5,
     "offlineThresholdSeconds": 30,
     "demoModeEnabled": false,

@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { APP_CONFIG, COOKIE_KEYS, DEMO_ACCOUNTS } from "@/lib/constants";
-import { getFirebaseAdminAuth } from "@/lib/firebase/admin";
+import {
+  getFirebaseAdminAuth,
+  getFirebaseAdminDatabase,
+} from "@/lib/firebase/admin";
 import type { UserRole } from "@/types";
 
 export async function POST(request: Request) {
@@ -25,17 +28,10 @@ export async function POST(request: Request) {
       const target =
         portal === "admin" ? DEMO_ACCOUNTS.admin : DEMO_ACCOUNTS.customer;
 
-      // In demo mode, accept the designated demo credentials for the selected portal
-      // or any non-admin email on the customer portal for newly registered demo users
       const isExactDemoMatch =
         normalizedEmail === target.email && password === target.password;
-      const isDemoCustomerSignup =
-        portal === "customer" &&
-        normalizedEmail !== DEMO_ACCOUNTS.admin.email &&
-        Boolean(normalizedEmail) &&
-        Boolean(password && password.length >= 6);
 
-      if (!isExactDemoMatch && !isDemoCustomerSignup) {
+      if (!isExactDemoMatch) {
         return NextResponse.json(
           {
             error:
@@ -48,11 +44,9 @@ export async function POST(request: Request) {
       }
 
       const sessionPayload = {
-        uid: isExactDemoMatch ? target.uid : `demo-${Date.now()}`,
+        uid: target.uid,
         email: normalizedEmail,
-        displayName: isExactDemoMatch
-          ? target.displayName
-          : normalizedEmail.split("@")[0],
+        displayName: target.displayName,
         role: portal,
         isDemo: true,
       };
@@ -69,14 +63,14 @@ export async function POST(request: Request) {
           httpOnly: true,
           sameSite: "lax",
           path: "/",
-          maxAge: 60 * 60 * 24, // 24 hours
+          maxAge: 60 * 60 * 24,
         }
       );
 
       return response;
     }
 
-    // Production / Firebase mode: verify Firebase ID token & Custom Claims
+    // Production / Firebase mode: require a real Firebase ID token
     if (!idToken) {
       return NextResponse.json(
         { error: "Firebase ID token is required" },
@@ -85,43 +79,117 @@ export async function POST(request: Request) {
     }
 
     const adminAuth = getFirebaseAdminAuth();
-    if (!adminAuth) {
-      return NextResponse.json(
-        { error: "Firebase Admin SDK is not configured" },
-        { status: 500 }
-      );
-    }
+    let uid = "";
+    let verifiedEmail = "";
+    let displayName = "";
+    let isAdmin = false;
+    let sessionCookieValue = "";
+    let maxAgeSeconds = 60 * 60; // 1 hour for ID token fallback
 
-    const decoded = await adminAuth.verifyIdToken(idToken);
-    if (portal === "admin" && decoded.admin !== true) {
-      return NextResponse.json(
-        { error: "Administrator privileges required" },
-        { status: 403 }
-      );
-    }
+    if (adminAuth) {
+      const decoded = await adminAuth.verifyIdToken(idToken);
+      uid = decoded.uid;
+      verifiedEmail = decoded.email || "";
+      displayName = decoded.name || decoded.email || "User";
+      isAdmin = decoded.admin === true;
 
-    const expiresIn = 60 * 60 * 24 * 5 * 1000; // 5 days
-    const sessionCookie = await adminAuth.createSessionCookie(idToken, {
-      expiresIn,
-    });
+      if (portal === "admin" && !isAdmin) {
+        return NextResponse.json(
+          { error: "Administrator privileges required" },
+          { status: 403 }
+        );
+      }
+
+      const expiresIn = 60 * 60 * 24 * 5 * 1000; // 5 days
+      sessionCookieValue = await adminAuth.createSessionCookie(idToken, {
+        expiresIn,
+      });
+      maxAgeSeconds = expiresIn / 1000;
+
+      const db = getFirebaseAdminDatabase();
+      if (db) {
+        await db.ref(`users/${uid}/lastLoginAt`).set(Date.now());
+      }
+    } else {
+      // Verify Firebase ID token directly via Google Identity Toolkit REST API
+      const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
+      if (!apiKey) {
+        return NextResponse.json(
+          { error: "Firebase configuration is missing" },
+          { status: 500 }
+        );
+      }
+
+      const lookupRes = await fetch(
+        `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${apiKey}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idToken }),
+          cache: "no-store",
+        }
+      );
+
+      if (!lookupRes.ok) {
+        return NextResponse.json(
+          { error: "Invalid or expired Firebase token" },
+          { status: 401 }
+        );
+      }
+
+      const lookupData = await lookupRes.json();
+      const fbUser = lookupData?.users?.[0];
+      if (!fbUser?.localId) {
+        return NextResponse.json(
+          { error: "Unable to verify Firebase user" },
+          { status: 401 }
+        );
+      }
+
+      uid = fbUser.localId;
+      verifiedEmail = fbUser.email || "";
+      displayName = fbUser.displayName || fbUser.email || "User";
+
+      if (fbUser.customAttributes) {
+        try {
+          const claims = JSON.parse(fbUser.customAttributes) as {
+            admin?: boolean;
+          };
+          isAdmin = claims.admin === true;
+        } catch {
+          isAdmin = false;
+        }
+      }
+
+      if (portal === "admin" && !isAdmin) {
+        return NextResponse.json(
+          { error: "Administrator privileges required" },
+          { status: 403 }
+        );
+      }
+
+      sessionCookieValue = idToken;
+    }
 
     const response = NextResponse.json({
       success: true,
       user: {
-        uid: decoded.uid,
-        email: decoded.email || "",
-        displayName: decoded.name || decoded.email || "User",
-        role: decoded.admin === true ? "admin" : "customer",
+        uid,
+        email: verifiedEmail,
+        displayName,
+        role: isAdmin ? "admin" : "customer",
         isDemo: false,
       },
     });
 
-    response.cookies.set(COOKIE_KEYS.firebaseSession, sessionCookie, {
+    // Clear any stale demo session cookie when signing in with Firebase
+    response.cookies.delete(COOKIE_KEYS.demoSession);
+    response.cookies.set(COOKIE_KEYS.firebaseSession, sessionCookieValue, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
-      maxAge: expiresIn / 1000,
+      maxAge: maxAgeSeconds,
     });
 
     return response;

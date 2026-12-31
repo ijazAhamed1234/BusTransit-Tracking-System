@@ -1,10 +1,10 @@
 export const APP_CONFIG = {
-  name: process.env.NEXT_PUBLIC_APP_NAME || "SmartBus",
+  name: process.env.NEXT_PUBLIC_APP_NAME || "BusTransit",
   isDemoMode:
-    process.env.NODE_ENV !== "production"
-      ? process.env.NEXT_PUBLIC_DEMO_MODE !== "false"
-      : process.env.NEXT_PUBLIC_DEMO_MODE === "true" &&
-        !process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+    process.env.NODE_ENV !== "production" &&
+    process.env.NEXT_PUBLIC_DEMO_MODE === "true",
+  enableSimulatedTracking:
+    process.env.NEXT_PUBLIC_SIMULATED_TRACKING !== "false",
   aiServiceUrl: process.env.AI_SERVICE_URL || "http://localhost:8000",
   defaultLocale: "en" as const,
   supportedLocales: ["en", "ta"] as const,
@@ -18,22 +18,22 @@ export const APP_CONFIG = {
 export const DEMO_ACCOUNTS = {
   customer: {
     uid: "demo-customer-001",
-    email: "customer@smartbus.demo",
+    email: "customer@bustransit.demo",
     password: "DemoCustomer@123",
-    displayName: "Arun Kumar",
+    displayName: "Demo Customer",
     role: "customer" as const,
   },
   admin: {
     uid: "demo-admin-001",
-    email: "admin@smartbus.demo",
+    email: "admin@bustransit.demo",
     password: "DemoAdmin@123",
-    displayName: "Priya Dharshini",
+    displayName: "Demo Admin",
     role: "admin" as const,
   },
 } as const;
 
 export const COOKIE_KEYS = {
-  locale: "SMARTBUS_LOCALE",
-  demoSession: "SMARTBUS_DEMO_SESSION",
-  firebaseSession: "SMARTBUS_SESSION",
+  locale: "BUSTRANSIT_LOCALE",
+  demoSession: "BUSTRANSIT_DEMO_SESSION",
+  firebaseSession: "BUSTRANSIT_SESSION",
 } as const;

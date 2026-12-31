@@ -15,11 +15,15 @@ import {
   User,
   LogOut,
 } from "lucide-react";
+import { signOut } from "firebase/auth";
+import { APP_CONFIG } from "@/lib/constants";
+import { getFirebaseClientAuth } from "@/lib/firebase/client";
 import { BrandLogo } from "@/components/common/brand-logo";
 import { ThemeSwitcher } from "@/components/common/theme-switcher";
 import { LanguageSwitcher } from "@/components/common/language-switcher";
 import { DemoBanner } from "@/components/common/demo-banner";
 import { useFleet } from "@/context/fleet-context";
+import { useAuth } from "@/context/auth-context";
 import { cn } from "@/lib/utils";
 import type { ServerSession } from "@/lib/auth/session";
 
@@ -34,7 +38,10 @@ export function CustomerShell({
   const router = useRouter();
   const t = useTranslations("nav");
   const { notifications } = useFleet();
+  const { firebaseUser, profile } = useAuth();
   const unreadCount = notifications.filter((n) => !n.read).length;
+  const displayName =
+    profile?.displayName || firebaseUser?.displayName || session.displayName;
 
   const navItems = [
     { href: "/customer/dashboard", label: t("home"), icon: Home },
@@ -53,6 +60,10 @@ export function CustomerShell({
   ];
 
   const handleLogout = async () => {
+    if (!APP_CONFIG.isDemoMode) {
+      const auth = getFirebaseClientAuth();
+      if (auth) await signOut(auth).catch(() => {});
+    }
     await fetch("/api/auth/logout", { method: "POST" });
     router.push("/customer/login");
     router.refresh();
@@ -99,8 +110,8 @@ export function CustomerShell({
           <div className="flex items-center gap-2">
             <LanguageSwitcher />
             <ThemeSwitcher compact />
-            <span className="hidden sm:inline text-xs text-slate-300 truncate max-w-[120px]">
-              {session.displayName}
+            <span className="hidden sm:inline text-xs text-slate-300 truncate max-w-[140px]">
+              {displayName}
             </span>
             <button
               type="button"

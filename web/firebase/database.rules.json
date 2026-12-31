@@ -5,19 +5,39 @@
     "users": {
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || auth.token.admin === true)",
-        ".write": "auth != null && (auth.uid === $uid || auth.token.admin === true)"
+        ".write": "auth != null && (auth.uid === $uid || auth.token.admin === true)",
+        "role": {
+          ".validate": "(newData.val() === 'customer' && (!data.exists() || data.val() === 'customer')) || auth.token.admin === true"
+        },
+        "preferences": {
+          "language": {
+            ".validate": "newData.val() === 'en' || newData.val() === 'ta'"
+          },
+          "theme": {
+            ".validate": "newData.val() === 'light' || newData.val() === 'dark' || newData.val() === 'system'"
+          }
+        }
       }
     },
     "favorites": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid"
+        ".write": "auth != null && auth.uid === $uid",
+        "$busId": {
+          ".validate": "newData.isBoolean()"
+        }
       }
     },
     "notifications": {
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || auth.token.admin === true)",
-        ".write": "auth != null && auth.token.admin === true"
+        ".write": "auth != null && auth.token.admin === true",
+        "$notificationId": {
+          "read": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.isBoolean()"
+          }
+        }
       }
     },
     "buses": {
@@ -34,7 +54,10 @@
     },
     "live_locations": {
       ".read": "auth != null",
-      ".write": "auth != null && auth.token.admin === true"
+      ".write": "auth != null && auth.token.admin === true",
+      "$busId": {
+        ".validate": "newData.hasChildren(['busId', 'latitude', 'longitude', 'speed', 'timestamp']) && newData.child('latitude').isNumber() && newData.child('latitude').val() >= -90 && newData.child('latitude').val() <= 90 && newData.child('longitude').isNumber() && newData.child('longitude').val() >= -180 && newData.child('longitude').val() <= 180 && newData.child('speed').isNumber() && newData.child('speed').val() >= 0 && newData.child('speed').val() <= 150 && newData.child('timestamp').isNumber()"
+      }
     },
     "eta_predictions": {
       ".read": "auth != null",

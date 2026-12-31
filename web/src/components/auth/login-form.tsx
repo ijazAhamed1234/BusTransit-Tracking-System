@@ -94,8 +94,16 @@ export function LoginForm({ portal }: { portal: UserRole }) {
 
       router.push(isAdmin ? "/admin/dashboard" : "/customer/dashboard");
       router.refresh();
-    } catch {
-      setServerError(t("invalidCredentials"));
+    } catch (err) {
+      const code =
+        typeof err === "object" && err !== null && "code" in err
+          ? String((err as { code: string }).code)
+          : "";
+      if (code === "auth/too-many-requests") {
+        setServerError("Too many failed attempts. Please try again later.");
+      } else {
+        setServerError(t("invalidCredentials"));
+      }
     }
   };
 
